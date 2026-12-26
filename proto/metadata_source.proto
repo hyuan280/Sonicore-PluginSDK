@@ -1,0 +1,129 @@
+syntax = "proto3";
+
+package sonicore.plugin.v1;
+
+option go_package = "github.com/hyuan280/Sonicore-PluginSDK/go/gen;gen";
+
+// MetadataSourceService is provided by plugins declaring "metadata_source".
+// The manifest name is the source namespace; it is not chosen by RPC results.
+service MetadataSourceService {
+  rpc Describe(DescribeMetadataSourceRequest) returns (MetadataSourceInfo);
+  rpc SearchCandidates(MetadataSourceQuery) returns (MetadataSourceCandidates);
+  rpc Lookup(LookupMetadataSourceRequest) returns (MetadataSourceMatch);
+  rpc SearchArtists(MetadataNameQuery) returns (MetadataArtistResults);
+  rpc SearchReleases(MetadataNameQuery) returns (MetadataReleaseResults);
+  rpc LookupArtist(LookupMetadataSourceRequest) returns (MetadataArtistDetail);
+  rpc LookupAlbum(LookupMetadataSourceRequest) returns (MetadataAlbumDetail);
+}
+
+message DescribeMetadataSourceRequest {}
+
+enum MetadataSourceField {
+  METADATA_SOURCE_FIELD_UNSPECIFIED = 0;
+  METADATA_SOURCE_FIELD_TRACK_ID = 1;
+  METADATA_SOURCE_FIELD_TITLE = 2;
+  METADATA_SOURCE_FIELD_ARTISTS = 3;
+  METADATA_SOURCE_FIELD_ALBUM = 4;
+  METADATA_SOURCE_FIELD_ALBUM_ID = 5;
+  METADATA_SOURCE_FIELD_YEAR = 6;
+  METADATA_SOURCE_FIELD_GENRE = 7;
+  METADATA_SOURCE_FIELD_COVER_URL = 8;
+  METADATA_SOURCE_FIELD_ALBUM_COUNTRY = 9;
+  METADATA_SOURCE_FIELD_LYRICS = 10;
+  METADATA_SOURCE_FIELD_ARTIST_IMAGE = 11;
+}
+
+enum MetadataOperation {
+  METADATA_OPERATION_UNSPECIFIED = 0;
+  METADATA_OPERATION_SEARCH_ARTISTS = 1;
+  METADATA_OPERATION_SEARCH_RELEASES = 2;
+  METADATA_OPERATION_LOOKUP_ARTIST = 3;
+  METADATA_OPERATION_LOOKUP_ALBUM = 4;
+  METADATA_OPERATION_LOOKUP_TRACK = 5;
+}
+
+message MetadataSourceInfo {
+  string label = 1;
+  repeated MetadataSourceField fields = 2;
+  repeated MetadataOperation operations = 3;
+  // Older providers required Lookup and did not advertise it separately.
+  bool reports_track_lookup = 4;
+}
+
+// Only text tags are shared. User IDs, file paths/hashes and IDs belonging
+// to other sources are never sent to a metadata provider.
+message MetadataSourceQuery {
+  string title = 1;
+  string artist = 2;
+  string album = 3;
+  bool title_from_filename = 4;
+}
+
+message LookupMetadataSourceRequest {
+  string external_id = 1;
+}
+
+message MetadataSourceArtist {
+  string name = 1;
+  string external_id = 2;
+  string country = 3;
+}
+
+message MetadataSourceCandidate {
+  string external_id = 1;
+  string title = 2;
+  repeated MetadataSourceArtist artists = 3;
+  string album = 4;
+  string album_external_id = 5;
+  string album_country = 6;
+  int32 year = 7;
+  string genre = 8;
+  string cover_art_url = 9;
+  double score = 10; // confidence in [0, 1]
+  string lyrics = 11; // optional network lyrics, in the host's supported text format
+}
+
+message MetadataSourceCandidates {
+  repeated MetadataSourceCandidate candidates = 1; // best first
+}
+
+message MetadataSourceMatch {
+  MetadataSourceCandidate candidate = 1; // absent for no match
+}
+
+message MetadataNameQuery {
+  string name = 1;
+}
+
+message MetadataArtistDetail {
+  string external_id = 1; // empty for no match
+  string name = 2;
+  string country = 3;
+  string type = 4;
+  string cover_url = 5;
+}
+
+message MetadataArtistResults {
+  repeated MetadataArtistDetail artists = 1;
+}
+
+message MetadataRelease {
+  string external_id = 1;
+  string title = 2;
+  string artist = 3;
+  string status = 4;
+}
+
+message MetadataReleaseResults {
+  repeated MetadataRelease releases = 1;
+}
+
+message MetadataAlbumDetail {
+  string external_id = 1; // empty for no match
+  string title = 2;
+  string artist_name = 3;
+  string artist_id = 4;
+  int32 year = 5;
+  string genre = 6;
+  string country = 7;
+}

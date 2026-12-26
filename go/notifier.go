@@ -120,6 +120,7 @@ func (p *servedPlugin) GRPCServer(broker *plugin.GRPCBroker, s *grpc.Server) err
 	gen.RegisterTaskServiceServer(s, newTaskServer())
 	gen.RegisterNotifierServiceServer(s, &notifierServer{})
 	gen.RegisterUIServiceServer(s, newUIServer())
+	gen.RegisterMetadataSourceServiceServer(s, &metadataSourceServer{})
 	return nil
 }
 

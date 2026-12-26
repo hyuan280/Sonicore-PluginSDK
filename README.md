@@ -8,14 +8,13 @@ go/             Go SDK       (import github.com/hyuan280/Sonicore-PluginSDK/go)
 python/         Python SDK   (PyPI sonicore-plugin-sdk, coming soon)
 examples/       reference plugins + market catalog (repo.json)
 scripts/        plugin-pack.py (packaging tool) + plugin-release.sh (CI pipeline)
-docs/           releasing process
+docs/           plugin development and release guides
 ```
 
 ## Go SDK
 
-```go
-// go.mod of your plugin
-require github.com/hyuan280/Sonicore-PluginSDK/go v0.1.0
+```sh
+go get github.com/hyuan280/Sonicore-PluginSDK/go@latest
 ```
 
 ```go
@@ -32,6 +31,13 @@ func (p *MyPlugin) Init(ctx context.Context) error {
 See `examples/go/` for complete plugins and the package docs in
 `go/pluginsdk.go` (lifecycle, config, data, logging, schedules, stdout/
 stderr contract).
+
+### Track metadata sources
+
+Implement `Describe` and `SearchCandidates` to supply track metadata.
+Sonicore decides which candidate to accept. See the
+[metadata source guide](docs/metadata-source.md) for a runnable Go example,
+optional lookups and searches, and the host's matching rules.
 
 ## Development
 
